@@ -18,6 +18,27 @@ The 8-second presence window is controlled by `BRAND_TRACKER_DEVICE_TIMEOUT_MS` 
 
 The header shows `BRANDALIZE devices/brands`. The first three brands are highlighted.
 
+## Coding style
+
+Brandalize follows the established style used by [`netsurf916/libutils`](https://github.com/netsurf916/libutils). New code should preserve that style rather than relying on an automatic formatter with unrelated defaults.
+
+Key conventions are:
+
+- Opening braces appear on their own line for functions, control flow, structures, and initializers.
+- Function calls and declarations use spaces inside parentheses: `Function( value )`.
+- Array indexing is spaced: `value[ index ]`.
+- Function parameters use an `a_` prefix where practical (`a_address`, `a_count`).
+- Conditions are written explicitly and parenthesized; comparisons commonly put constants first where that improves accidental-assignment safety (`NULL == value`, `0 == result`).
+- Compound statements are expanded over multiple lines. Dense one-line control flow is avoided.
+- Related declarations and assignments may be vertically aligned when it improves readability.
+- Source and header files begin with a short file description, copyright line, and SPDX license identifier.
+- Headers use both `#pragma once` and a conventional include guard, matching libutils.
+- Public interfaces, structures, callbacks, and non-obvious internal helpers use Doxygen comments with `@brief`, `@param`, `@return`, `@details`, and `@note` as appropriate.
+- Comments should explain intent, assumptions, hardware behavior, or protocol decisions rather than merely restating the code.
+- Generated files such as `oui_database.inc` are exempt from hand-formatting and per-record documentation.
+
+The goal is readable embedded C that can be inspected and maintained without first running it through a formatter or mentally expanding compressed expressions.
+
 ## OUI database
 
 `main/oui_database.inc` is generated from the IEEE public MA-L/OUI registry:
