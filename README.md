@@ -1,39 +1,44 @@
 # Brandalize
 
-Brandalize is an ESP32-C5 passive Wi-Fi/BLE OUI brand census for the LilyGO T-Dongle-C5 LCD.
+Brandalize is an ESP32-C5 passive Wi-Fi/BLE OUI brand census for the LilyGO T-Dongle-C5 LCD, derived from `ouispy-c5`.
 
-It is based on the radio/LCD foundation from `ouispy-c5`, but replaces detector-specific signatures with a rolling vendor leaderboard.
+## What it does
 
-## Design
+- Passively observes Wi-Fi AP/client MAC addresses across 2.4 GHz and 5 GHz.
+- Passively observes BLE advertisements and uses only public BLE addresses for OUI attribution.
+- Rejects multicast and locally administered/randomized addresses so randomized MACs do not pollute vendor counts.
+- Resolves globally administered MACs against an IEEE MA-L/OUI vendor table.
+- Maintains the **1,000 most recently observed unique devices** across Wi-Fi and BLE together.
+- Seeing an existing device refreshes its recency without increasing its brand count.
+- When the history is full, the least-recently-seen device is evicted and its brand count is decremented.
+- Displays the eight most prevalent active brands and their counts on the 160x80 LCD.
 
-- Passively observe Wi-Fi AP/client MAC addresses and BLE public addresses.
-- Ignore multicast and locally administered/randomized addresses for OUI attribution.
-- Resolve the first 24 bits of each globally administered address against a generated IEEE MA-L/OUI table.
-- Keep the most recent **1,000 unique devices** in a fixed-size ring.
-- Maintain per-brand counts incrementally as devices enter and age out of the ring.
-- Sort active brands by count and render as many rows as practical on the 160x80 LCD.
+The header shows `BRANDALIZE devices/brands`. The first three brands are highlighted.
 
 ## OUI database
 
-The firmware table is generated from the IEEE public OUI CSV rather than maintained by hand:
+`main/oui_database.inc` is generated from the IEEE public MA-L/OUI registry:
 
 ```sh
 python3 tools/update_oui.py
 ```
 
-The generator writes `main/oui_database.inc`. Commit the generated file so normal ESP-IDF builds do not require network access.
+Run this before release builds (and periodically thereafter) to refresh the complete registry, then commit the generated file. The checked-in small table is only a bootstrap sample so the source tree remains buildable before the first registry refresh.
 
 ## Build
 
+ESP-IDF 5.x is expected.
+
 ```sh
+python3 tools/update_oui.py
 idf.py set-target esp32c5
 idf.py build
 idf.py flash monitor
 ```
 
-## Status
+## Privacy / behavior
 
-Initial implementation is being brought over from `ouispy-c5`; radio/LCD support and generated OUI data are added in stages.
+Brandalize keeps only MAC addresses and their resolved brand references in volatile RAM. It does not associate to Wi-Fi networks, transmit probe traffic, or persist observed device history. OUI attribution identifies the registered address-block organization and should not be interpreted as a guaranteed device model or owner identity.
 
 ## License
 
