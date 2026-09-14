@@ -2,8 +2,6 @@ name: Refresh IEEE OUI database
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 6 * * 1'
 
 permissions:
   contents: write
